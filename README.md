@@ -31,7 +31,7 @@ If you already have Git, you can run this instead.
        python -m ipykernel install --sys-prefix --name python3 --display-name "Python 3 (ipykernel)"
        python -m notebook
 
-The project was tested on Windows with Python 3.14.6 in Anaconda base. Reproduction uses Jupyter Notebook and IPykernel for execution, pandas and NumPy for analysis, Matplotlib for charts, and nbformat, nbclient and jupyter-client for automated verification. See [requirements.txt](requirements.txt) for the exact versions.
+The project was tested on Windows with Python 3.14.6 in Anaconda base. Reproduction uses Jupyter Notebook and IPykernel for execution, pandas and NumPy for analysis, Matplotlib for charts, and nbformat, nbclient, jupyter-client and Pillow for automated verification. See [requirements.txt](requirements.txt) for the versions and supported range.
 
 ## 3. Run the notebook
 

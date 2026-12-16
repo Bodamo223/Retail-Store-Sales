@@ -1,20 +1,24 @@
 """Verify the notebook and its exported CSV in two fresh Anaconda kernels."""
 
+from base64 import b64decode
 from collections import Counter, defaultdict
 from datetime import date
 from decimal import Decimal
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 import csv
 import json
 import math
 import os
+import re
 import statistics
 import sys
 
 import nbformat
 from jupyter_client.kernelspec import KernelSpecManager
 from nbclient import NotebookClient
+from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,6 +85,22 @@ def normalized_outputs(outputs):
             merged[-1]["text"] += output.text
         else:
             merged.append(dict(output))
+    for output in merged:
+        if output["output_type"] == "stream":
+            # Optional pandas storage engines report different memory footprints.
+            output["text"] = re.sub(r"(?m)^memory usage: [^\n]+", "memory usage: (environment dependent)", output["text"])
+        plain = output.get("data", {}).get("text/plain", "")
+        if plain.endswith("Name: Transactions, dtype: int64[pyarrow]"):
+            # The count values are identical with pandas' native nullable integer.
+            data = dict(output["data"])
+            data["text/plain"] = plain.removesuffix("int64[pyarrow]") + "Int64"
+            output["data"] = data
+        if "image/png" in output.get("data", {}):
+            # PNG compression can differ between otherwise equivalent installations.
+            data = dict(output["data"])
+            with Image.open(BytesIO(b64decode(data["image/png"]))) as chart:
+                data["image/png"] = (chart.size, chart.mode, sha256(chart.tobytes()).hexdigest())
+            output["data"] = data
     return merged
 
 
